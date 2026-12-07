@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  --surface-canvas: #f8fafc;
+  --surface-panel: #ffffff;
+  --ink-primary: #0f172a;
+  --ink-muted: #475569;
+  --line-subtle: #e2e8f0;
+  --accent-cobalt: #1d4ed8;
+  --accent-emerald: #047857;
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-time {
+  font-variant-numeric: tabular-nums;
+}
