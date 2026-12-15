@@ -284,41 +284,52 @@ export function AdminDashboardClient() {
               {bookings.length === 0 ? (
                 <p className="p-5 text-sm text-slate-500">Belum ada data pemesanan.</p>
               ) : (
-                bookings.map((b) => (
-                  <div
-                    key={b.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-slate-900">{b.title}</span>
-                        <span
-                          className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
-                            b.status === "CONFIRMED"
-                              ? "bg-blue-50 text-blue-700"
-                              : "bg-red-50 text-red-700"
-                          }`}
-                        >
-                          {b.status === "CONFIRMED" ? "Terkonfirmasi" : "Dibatalkan"}
-                        </span>
+                bookings.map((b) => {
+                  const isPast = new Date(b.endTime).getTime() < Date.now();
+                  const canCancel = b.status === "CONFIRMED" && !isPast;
+
+                  return (
+                    <div
+                      key={b.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-slate-900">{b.title}</span>
+                          <span
+                            className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                              b.status === "CANCELLED"
+                                ? "bg-red-50 text-red-700"
+                                : isPast
+                                ? "bg-slate-100 text-slate-600"
+                                : "bg-blue-50 text-blue-700"
+                            }`}
+                          >
+                            {b.status === "CANCELLED"
+                              ? "Dibatalkan"
+                              : isPast
+                              ? "Selesai"
+                              : "Terkonfirmasi"}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 tabular-time">
+                          {b.room.name} · {formatWibDateTime(b.startTime, b.endTime)} ·{" "}
+                          {b.user.name}
+                        </p>
                       </div>
-                      <p className="text-xs text-slate-500 tabular-time">
-                        {b.room.name} · {formatWibDateTime(b.startTime, b.endTime)} ·{" "}
-                        {b.user.name}
-                      </p>
+                      {canCancel && (
+                        <button
+                          type="button"
+                          onClick={() => handleAdminCancel(b.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          Batalkan
+                        </button>
+                      )}
                     </div>
-                    {b.status === "CONFIRMED" && (
-                      <button
-                        type="button"
-                        onClick={() => handleAdminCancel(b.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-                      >
-                        <XCircle className="h-3.5 w-3.5" />
-                        Batalkan
-                      </button>
-                    )}
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
